@@ -30,7 +30,12 @@ if (process.env.POSTGRES_URL) {
 if (process.env.MYSQL_URL) {
   const mysql = await import('mysql2/promise');
   const { MysqlChallengeStore, MysqlCredentialStore } = await import('@passkey-kit/mysql');
-  const pool = mysql.createPool({ uri: process.env.MYSQL_URL, multipleStatements: true });
+  // The test server is a throwaway local container without TLS.
+  const pool = mysql.createPool({
+    uri: process.env.MYSQL_URL,
+    multipleStatements: true,
+    allowPublicKeyRetrieval: true,
+  });
   harnesses.mysql = {
     async setup() {
       await pool.query('DROP TABLE IF EXISTS passkey_credentials, passkey_challenges');
